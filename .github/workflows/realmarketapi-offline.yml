@@ -1,0 +1,22 @@
+name: RealMarketAPI offline probe safety
+on:
+  push:
+    branches: [review/v2-portable-tests-20261109]
+    paths:
+      - 'coordinator/realmarketapi_readonly_probe.py'
+      - 'coordinator/test_realmarketapi_readonly_probe.py'
+      - '.github/workflows/realmarketapi-offline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mock-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - working-directory: coordinator
+        run: python -m unittest -v test_realmarketapi_readonly_probe
