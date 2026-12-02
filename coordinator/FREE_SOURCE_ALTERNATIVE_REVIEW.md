@@ -30,3 +30,34 @@ No new subscription, user account, market-data credentials or deployment.
 Keep Barchart offer pending; no new technical email reply seen Dec 2.
 No claim that all Ultimate layers are free. Existing archive deployment HOLD
 and real paper-validation requirements unchanged.
+
+## Actual probe outcome and additional vendor screening — Dec 2
+GDELT CI run [46862954421](https://github.com/youssefayoub78851858-ui/gold-precision-pro/actions/runs/46862954421)
+returned HTTP 429 on its single GET; no article records obtained. Do not
+retry aggressively or circumvent the rate limit. Official batch datasets
+are documented at https://gdeltproject.org/data.html but are not tested
+here and remain supplemental 15-minute discovery, not immediate news.
+
+- https://site.financialmodelingprep.com/faqs?code=platform explicitly
+  says its treasury rate API provides daily, not realtime rates.
+- https://docs.tradingeconomics.com/get_started/ requires an API plan;
+  no verified perpetual free live entitlement.
+- https://fxmacrodata.com/support and /documentation/reference:
+  free USD schedule and 90 days of announcements, 100 requests/day,
+  15-minute release delay, forecast values excluded. Candidate for
+  supplemental schedule/research only, not live surprise confirmation.
+- https://helious.io/developers/ and /pricing advertise Pro at
+  $39.99/month with realtime Treasury yields, DXY-labelled quotes,
+  news/calendar and WebSocket; free tier does not provide continuous
+  live market data. https://helious.io/developers/mcp-server/ describes
+  3000 monthly Pro credits and streaming. Exact upstream index/yield
+  provenance, entitlement for private Render automated use/retention,
+  stream limits and XAUUSD separate historical BBO/COMEX depth not
+  confirmed. Some help pages conflict about stream availability; ask
+  vendor in writing. Candidate only, not complete Ultimate coverage.
+  No purchase, registration, key, sample call or vendor inquiry sent.
+- ICE official index source https://developer.ice.com/fixed-income-data-services/catalog/ice-data-indices-currency-indices
+  remains the reference for identity, not a confirmed free entitlement.
+
+No new technical email response found. Keep WAIT; no new market
+source admitted. Preserve existing backup/deployment hold.
