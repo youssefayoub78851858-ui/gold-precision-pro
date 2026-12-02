@@ -1,0 +1,20 @@
+name: GDELT single public read-only probe
+on:
+  push:
+    branches: [review/v2-portable-tests-20261109]
+    paths:
+      - 'coordinator/gdelt_public_probe.py'
+      - '.github/workflows/gdelt-public-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  one-public-request:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python coordinator/gdelt_public_probe.py
