@@ -11,6 +11,8 @@ on:
       - 'coordinator/test_barchart_macro_preflight.py'
       - 'coordinator/barchart_gc_preflight.py'
       - 'coordinator/test_barchart_gc_preflight.py'
+      - 'coordinator/barchart_news_preflight.py'
+      - 'coordinator/test_barchart_news_preflight.py'
       - '.github/workflows/barchart-preflight-offline.yml'
   workflow_dispatch:
 permissions:
@@ -25,4 +27,4 @@ jobs:
         with:
           python-version: '3.11'
       - working-directory: coordinator
-        run: python -m unittest -v test_barchart_quote_preflight test_barchart_history_preflight test_barchart_macro_preflight test_barchart_gc_preflight
+        run: python -m unittest -v test_barchart_quote_preflight test_barchart_history_preflight test_barchart_macro_preflight test_barchart_gc_preflight test_barchart_news_preflight
