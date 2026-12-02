@@ -65,3 +65,52 @@ Official references:
 
 Current result: documentation mapped, price/rights/symbols/schemas unknown,
 all real tests pending. Preserve WAIT and paperOrdersAllowed=false.
+
+## Offline milestone and next decision — 2026-12-02
+
+Verified CI at c05b2b9b53ccbeb4dbcf22d546bb41bb462fad63:
+[Barchart preflight run 46858973603](https://github.com/youssefayoub78851858-ui/gold-precision-pro/actions/runs/46858973603)
+passed the seven Barchart test modules (70 test methods) plus the existing
+paper_cost_preflight suite. The immediately preceding combined handoff
+revision ad9f5e916133391a9fee34c90834258862a41aaf also passed the
+[general V2 offline suite](https://github.com/youssefayoub78851858-ui/gold-precision-pro/actions/runs/46858478710);
+the full V2 run for c05b2b9 was still in progress at review time.
+
+Completed: fictional quote shape, separate-side historical geometry,
+macro identity/timing, GC tape and multilevel depth snapshot arithmetic,
+news/calendar chronology, combined fixture-to-actual intake quarantine,
+synthetic cost check and process-local failure latch.
+The combined gate explicitly skips V3, r2 and paper engines. None of
+these tests is a working licensed Barchart API transport, persistent
+Barchart monitor, production deployment, true strategy backtest with
+Barchart market data, or evidence of profitability.
+
+**Stop adding duplicate synthetic checks solely to increase test counts.**
+Next decision requires the actual vendor proposal and preferably a free
+evaluation. Inbox search on Dec 2 found no reply after the owner's Dec 2
+single-user clarification. No new follow-up sent.
+
+### Acceptance record to complete when proposal arrives
+
+| Item | Required evidence | Current |
+| --- | --- | --- |
+| Total recurring price | written all-in monthly amount, any taxes/exchange/non-display charges, renewal/minimum term | UNKNOWN |
+| Trial | duration, exact entitlements, no automatic paid conversion or obligation, permitted samples | UNKNOWN |
+| Gold | exact spot symbol and upstream source; real timestamped BBO history and streaming | UNVERIFIED |
+| Macro | official DXY and intraday cash 2Y/10Y (not proxies or daily) | UNVERIFIED |
+| COMEX | dated GC, trades and aggressor methodology; true depth and replay; sequence/recovery rules | UNVERIFIED |
+| News and calendar | coverage, actual/forecast/revision and release timestamps | UNVERIFIED |
+| Usage | written private single-user Render/non-display/storage/derived analytics/paper permissions | UNVERIFIED |
+| Transport | actual response schemas, official endpoints, authentication and rate limits | UNVERIFIED |
+| Operations | separate approved trial runtime, secure credentials, persistent journal and backup/recovery | NOT ACTIVATED |
+
+When documented schemas and allowed sample access are available, implement
+the actual vendor-specific read-only transport and normalization in isolation,
+validate sample data with these gates, and check cost and coverage before
+requesting any purchase approval. Existing private archive release HOLD is
+not lifted; the independent encrypted backup was deferred, not completed.
+A separate approved trial environment must not alter the existing production
+or data-bearing coordinator. No paper activation until source admission,
+real broker costs and independent durable journal are verified. Prospective
+paper validation remains separate from provider technical acceptance.
+Current result: WAIT; no purchase recommended or authorized.
