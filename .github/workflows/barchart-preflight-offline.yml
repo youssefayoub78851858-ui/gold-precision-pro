@@ -1,0 +1,22 @@
+name: Barchart offline quote preflight
+on:
+  push:
+    branches: [review/v2-portable-tests-20261109]
+    paths:
+      - 'coordinator/barchart_quote_preflight.py'
+      - 'coordinator/test_barchart_quote_preflight.py'
+      - '.github/workflows/barchart-preflight-offline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fictional-quote-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - working-directory: coordinator
+        run: python -m unittest -v test_barchart_quote_preflight
