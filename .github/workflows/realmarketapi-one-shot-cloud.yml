@@ -1,0 +1,49 @@
+name: RealMarketAPI isolated one-shot cloud diagnostic
+on:
+  push:
+    branches: [review/v2-portable-tests-20261109]
+    paths:
+      - 'coordinator/realmarketapi-one-shot-request.txt'
+permissions:
+  contents: read
+concurrency:
+  group: realmarketapi-single-owner-probe
+  cancel-in-progress: false
+jobs:
+  one-shot:
+    if: github.ref == 'refs/heads/review/v2-portable-tests-20261109' && github.run_attempt == 1
+    environment: realmarketapi-one-shot
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d1c7141817831f5c2c2cb2bb6d99f05fc3443a97
+          persist-credentials: false
+      - name: One bounded private-key GET; public log is status only
+        env:
+          REALMARKETAPI_KEY: ${{ secrets.REALMARKETAPI_KEY }}
+        working-directory: coordinator
+        run: |
+          python -I - <<'PY'
+          import os, sys
+          sys.path.insert(0, os.getcwd())
+          from realmarketapi_readonly_probe import probe
+          key = os.environ.pop("REALMARKETAPI_KEY", "")
+          if not key:
+              print("BLOCKED: private trial secret missing; zero requests")
+              sys.exit(1)
+          r = probe(authorized=True, key=key)
+          # Never output prices, spread, candle timestamps, raw body or key.
+          print("Diagnostic:", "RESPONSE_SHAPE_OK_RESEARCH_ONLY" if r.get("status") == "RESPONSE_SHAPE_OK_RESEARCH_ONLY" else "BLOCKED")
+          reasons = {"CANDLE_TIME_OUTSIDE_DIAGNOSTIC_WINDOW", "INVALID_RESPONSE",
+                     "HTTP_OR_SIZE_REJECTED", "HTTP_REJECTED",
+                     "TRANSPORT_OR_JSON_REJECTED", "PRIVATE_KEY_REQUIRED",
+                     "BBO_EVENT_CLOCK_AND_CANDLE_FINALITY_UNVERIFIED"}
+          print("Reason:", r.get("reason") if r.get("reason") in reasons else "UNCLASSIFIED")
+          print("Source request attempts:", 1 if r.get("sourceRequestsMade") == 1 else 0)
+          if r.get("httpStatus") in (400,401,403,404,429,500,502,503,504):
+              print("HTTP status:", r["httpStatus"])
+          print("Signal: WAIT; paper and live orders disabled")
+          sys.exit(0 if r.get("status") == "RESPONSE_SHAPE_OK_RESEARCH_ONLY" else 1)
+          PY
