@@ -2,7 +2,7 @@
 FROM python:3.11-slim
 WORKDIR /app
 RUN python -m pip install --no-cache-dir 'cryptography>=46,<47'
-COPY ctrader_*.py test_ctrader_*.py xauusd_feed_gate.py /app/
+COPY ctrader_*.py test_ctrader_*.py xauusd_feed_gate.py research_monitor.py /app/
 RUN useradd --uid 10001 --create-home rehearsal
 USER 10001
 ENV PYTHONDONTWRITEBYTECODE=1
