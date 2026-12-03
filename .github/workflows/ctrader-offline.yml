@@ -1,0 +1,23 @@
+name: cTrader offline protocol safety
+on:
+  push:
+    branches: [review/v2-portable-tests-20261109]
+    paths:
+      - 'coordinator/ctrader_offline_boundary.py'
+      - 'coordinator/test_ctrader_offline_boundary.py'
+      - '.github/workflows/ctrader-offline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Synthetic protocol tests, no credentials or provider calls
+        working-directory: coordinator
+        run: python -m unittest -v test_ctrader_offline_boundary
