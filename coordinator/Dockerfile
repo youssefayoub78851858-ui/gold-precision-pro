@@ -1,5 +1,6 @@
 FROM node:24-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9
-RUN apt-get update && apt-get install -y --no-install-recommends python3 ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN python3 -m venv /opt/ctrader-venv && /opt/ctrader-venv/bin/pip install --no-cache-dir 'websockets==15.0.1' 'cryptography>=46,<47'
 WORKDIR /app
 COPY app/ /app/app/
 COPY service/ /app/service/
@@ -13,7 +14,7 @@ COPY biquote_collector_backup_preflight.py biquote_collector_restore_rehearsal.p
 # Frozen research modules: Node runs offline against owner-only forward vault.
 # They are not connected to MT5, order endpoints or the public demo.
 COPY v3_ultimate.js ultimate_four_stage_review.js independent_context_timing_preflight.js biquote_session_h4_continuity_audit.js biquote_vendor_declared_session.js ultimate_signal_quality.js ultimate_signal_quality_report.js ultimate_entry_robustness.js ultimate_shadow_admission.js /app/
-COPY ctrader_status_reader.py /app/
+COPY ctrader_status_reader.py ctrader_shared_launcher.py ctrader_managed_entrypoint.py ctrader_durable_session.py ctrader_token_vault.py ctrader_oauth_rehearsal.py ctrader_continuous_worker.py ctrader_demo_audit.py ctrader_demo_transport.py ctrader_connection_prep.py ctrader_stream_supervisor.py ctrader_offline_boundary.py ctrader_runtime_rehearsal.py ctrader_research_handoff.py /app/
 ENV DATA_DIR=/var/data/gold-live PYTHONUNBUFFERED=1
 STOPSIGNAL SIGTERM
 CMD ["python3", "/app/entrypoint.py"]

@@ -33,6 +33,7 @@ from biquote_seven_day_review import (
 from ultimate_batch_acceptance import review_batch as four_stage_batch_review
 from xauusd_feed_gate import parse_utc
 from ctrader_status_reader import read_status as ctrader_status
+from ctrader_shared_launcher import launch as launch_ctrader, stop as stop_ctrader
 class Handler(BaseHTTPRequestHandler):
  def log_message(self,*_):pass
  def do_GET(self):
@@ -64,7 +65,7 @@ class Handler(BaseHTTPRequestHandler):
    body['paperGate']=assess_paper_gate(body,body['audit'])
    body['fxcmReview']=read_fxcm_review_status()
    cdir=os.environ.get('CTRADER_PRIVATE_DIR','')
-   body['ctraderReview']=ctrader_status(cdir if cdir.startswith('/var/data/') else '',now_ms=int(now.timestamp()*1000))
+   body['ctraderReview']=ctrader_status(cdir if cdir=='/var/data/ctrader-private' else '',now_ms=int(now.timestamp()*1000))
    if forward_capture_enabled:
     try:
      # One atomically replaced, checksum-verified owner-only snapshot.
@@ -159,6 +160,11 @@ try:
 except (OSError,ValueError) as error:
  eodhd_worker=None
  print('EODHD private review worker blocked by local preflight',flush=True)
+try:
+ ctrader_worker=launch_ctrader(mode=mode)
+except (OSError,ValueError):
+ ctrader_worker=None
+ print('cTrader private worker blocked by local preflight',flush=True)
 def shutdown(*_):
  audit_stop.set()
  threading.Thread(target=server.shutdown,daemon=True).start()
@@ -167,4 +173,5 @@ try:server.serve_forever()
 finally:
  audit_stop.set()
  stop_review_worker(eodhd_worker)
+ stop_ctrader(ctrader_worker)
  server.server_close()
