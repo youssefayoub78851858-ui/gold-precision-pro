@@ -1,0 +1,1 @@
+2026-12-03: Owner confirmed environment secret and review branch restriction. Run one bounded Helious REST diagnostic, maximum four GET requests. No purchase, no scheduling, no orders, no raw market data retention or Render deployment. No credentials in this file.
