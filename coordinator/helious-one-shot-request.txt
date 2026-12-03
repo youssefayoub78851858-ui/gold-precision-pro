@@ -1,1 +1,1 @@
-2026-12-03: Owner confirmed environment secret and review branch restriction. Run one bounded Helious REST diagnostic, maximum four GET requests. No purchase, no scheduling, no orders, no raw market data retention or Render deployment. No credentials in this file.
+2026-12-03: Owner confirmed replacement Helious environment credential. One bounded REST diagnostic following credential replacement, maximum four GET requests; stop on first failure. No purchase, scheduling, orders, raw market data retention or Render deployment. No credentials in this file.
