@@ -1,0 +1,30 @@
+name: Helious isolated bounded REST trial
+on:
+  push:
+    branches: [review/v2-portable-tests-20261109]
+    paths:
+      - 'coordinator/helious-one-shot-request.txt'
+permissions:
+  contents: read
+concurrency:
+  group: helious-one-shot-owner
+  cancel-in-progress: false
+jobs:
+  trial:
+    if: github.ref == 'refs/heads/review/v2-portable-tests-20261109' && github.run_attempt == 1
+    environment: helious-one-shot
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 665bf14b1c47085241eea9efa09ccf6026091c55
+          persist-credentials: false
+      - name: Verify pinned probe safety without key
+        working-directory: coordinator
+        run: python3 -m unittest -v test_helious_trial_probe
+      - name: Bounded diagnostic with environment-only credential
+        env:
+          HELIOUS_API_KEY: ${{ secrets.HELIOUS_API_KEY }}
+        working-directory: coordinator
+        run: python3 -I helious_trial_probe.py --bounded-trial
