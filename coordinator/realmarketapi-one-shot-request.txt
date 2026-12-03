@@ -1,0 +1,1 @@
+2026-12-03: Owner confirmed environment secret setup and single review-branch diagnostic. One read-only XAUUSD M1 request only. No scheduled polling, no trading, no Render deployment. No credentials in this file.
