@@ -1,0 +1,20 @@
+name: Helious bounded trial offline safety
+on:
+  push:
+    branches: [review/v2-portable-tests-20261109]
+    paths:
+      - 'coordinator/helious_trial_probe.py'
+      - 'coordinator/test_helious_trial_probe.py'
+      - '.github/workflows/helious-trial-offline.yml'
+permissions:
+  contents: read
+jobs:
+  mock-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - working-directory: coordinator
+        run: python3 -m unittest -v test_helious_trial_probe
