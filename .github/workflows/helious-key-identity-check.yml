@@ -1,0 +1,39 @@
+name: Helious masked key identity check (zero API calls)
+on:
+  push:
+    branches: [review/v2-portable-tests-20261109]
+    paths:
+      - 'coordinator/helious-key-identity-request.txt'
+permissions:
+  contents: read
+concurrency:
+  group: helious-one-shot-owner
+  cancel-in-progress: false
+jobs:
+  identity-only:
+    if: github.ref == 'refs/heads/review/v2-portable-tests-20261109' && github.run_attempt == 1
+    environment: helious-one-shot
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Compare only the already displayed nine-character identifiers
+        env:
+          HELIOUS_API_KEY: ${{ secrets.HELIOUS_API_KEY }}
+        run: |
+          python3 -I - <<'PY'
+          import os, hashlib, hmac
+          key = os.environ.pop("HELIOUS_API_KEY", "")
+          ok = len(key) == 36 and key.startswith("hel_") and key.isascii() and key.isprintable() and not any(c.isspace() for c in key)
+          if not ok:
+              print("FORMAT_MISMATCH; API requests: 0")
+              raise SystemExit(1)
+          # Reference digests are of the nine-character identifiers displayed
+          # in the account's masked list, not full credentials.
+          digest = hashlib.sha256(key[:9].encode("ascii")).hexdigest()
+          old = hmac.compare_digest(digest, "26def64a7eda0389b941f20f2d66518f6a02349d8601f4b0aca8d22417bc3021")
+          new = hmac.compare_digest(digest, "401b0336f3731013cb834d9cb8f5b1b0e02da2f7002277b67a83cec0d8792b61")
+          print("Masked identifier:", "NEW_TEST_KEY" if new else "ORIGINAL_KEY" if old else "NEITHER_DISPLAYED_IDENTIFIER")
+          print("Full key equality: NOT CHECKED")
+          print("API requests: 0; no authentication attempted")
+          raise SystemExit(0 if new else 1)
+          PY

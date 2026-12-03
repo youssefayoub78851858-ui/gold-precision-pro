@@ -1,0 +1,1 @@
+2026-12-03: Owner authorized one local comparison of the stored key's masked nine-character identifier to the two identifiers displayed in the account list. Log only label match, not actual characters or digest of the saved credential. Zero provider calls, no full-key comparison, no billing, no trading, no deployment.
