@@ -1,5 +1,5 @@
 import unittest,datetime as dt,json
-from unittest.mock import Mock
+from unittest.mock import Mock, MagicMock
 from helious_stream_audit import Audit,run
 NOW=dt.datetime(2026,12,3,12,0,30,tzinfo=dt.timezone.utc)
 STAMP="2026-12-03T12:00:00Z"
@@ -36,7 +36,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(r["status"],"TRANSPORT_OR_PROTOCOL_INCOMPLETE")
         self.assertNotIn("private",json.dumps(r))
     def test_delayed_handshake_stops(self):
-        c=Mock();ws=c.return_value.__enter__.return_value
+        c=MagicMock();ws=c.return_value.__enter__.return_value
         ws.recv.return_value='{"type":"hello","mode":"delayed"}'
         r=run("hel_"+"x"*32,authorized=True,connect=c)
         self.assertEqual(r["status"],"LIVE_HELLO_NOT_CONFIRMED")
