@@ -7,6 +7,8 @@ on:
       - 'coordinator/test_ctrader_offline_boundary.py'
       - 'coordinator/ctrader_research_handoff.py'
       - 'coordinator/test_ctrader_research_handoff.py'
+      - 'coordinator/ctrader_oauth_rehearsal.py'
+      - 'coordinator/test_ctrader_oauth_rehearsal.py'
       - '.github/workflows/ctrader-offline.yml'
   workflow_dispatch:
 permissions:
@@ -22,4 +24,4 @@ jobs:
           python-version: '3.11'
       - name: Synthetic protocol tests, no credentials or provider calls
         working-directory: coordinator
-        run: python -m unittest -v test_ctrader_offline_boundary test_ctrader_research_handoff
+        run: python -m unittest -v test_ctrader_offline_boundary test_ctrader_research_handoff test_ctrader_oauth_rehearsal
