@@ -17,6 +17,8 @@ on:
       - 'coordinator/test_ctrader_stream_supervisor.py'
       - 'coordinator/ctrader_tick_history.py'
       - 'coordinator/test_ctrader_tick_history.py'
+      - 'coordinator/ctrader_demo_transport.py'
+      - 'coordinator/test_ctrader_demo_transport.py'
       - '.github/workflows/ctrader-offline.yml'
   workflow_dispatch:
 permissions:
@@ -34,4 +36,4 @@ jobs:
         run: python -m pip install 'cryptography>=46,<47'
       - name: Synthetic protocol tests, no credentials or provider calls
         working-directory: coordinator
-        run: python -m unittest -v test_ctrader_offline_boundary test_ctrader_research_handoff test_ctrader_oauth_rehearsal test_ctrader_token_vault test_ctrader_connection_prep test_ctrader_stream_supervisor test_ctrader_tick_history
+        run: python -m unittest -v test_ctrader_offline_boundary test_ctrader_research_handoff test_ctrader_oauth_rehearsal test_ctrader_token_vault test_ctrader_connection_prep test_ctrader_stream_supervisor test_ctrader_tick_history test_ctrader_demo_transport
