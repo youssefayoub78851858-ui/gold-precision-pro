@@ -1,0 +1,39 @@
+name: Helious isolated observation handoff
+on:
+  push:
+    branches: [review/v2-portable-tests-20261109]
+    paths:
+      - 'coordinator/helious-context-buffer-request.txt'
+permissions:
+  contents: read
+concurrency:
+  group: helious-one-shot-owner
+  cancel-in-progress: false
+jobs:
+  handoff:
+    if: github.ref == 'refs/heads/review/v2-portable-tests-20261109' && github.run_attempt == 1
+    environment: helious-one-shot
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Existing stream plus observation boundary tests
+        working-directory: coordinator
+        run: python -m unittest -v test_helious_stream_audit test_helious_context_buffer
+      - name: Install pinned streaming client without key
+        run: python -m pip install --disable-pip-version-check --no-deps websockets==15.0.1
+      - name: One bounded in-memory live handoff
+        env:
+          HELIOUS_API_KEY: ${{ secrets.HELIOUS_API_KEY }}
+        working-directory: coordinator
+        run: python -I - <<'PY'
+          import os,runpy,sys
+          sys.path.insert(0,os.getcwd())
+          sys.argv=["helious_context_buffer.py","--bounded-observation"]
+          runpy.run_module("helious_context_buffer",run_name="__main__")
+          PY

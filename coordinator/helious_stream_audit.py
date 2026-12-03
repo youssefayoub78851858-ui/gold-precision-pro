@@ -76,7 +76,7 @@ class Audit:
             r["status"]="LIVE_LANE_OBSERVED_ONLY"
         return r
 
-def run(key,*,authorized=False,connect=None,duration=45):
+def run(key,*,authorized=False,connect=None,duration=45,observer=None):
     a=Audit()
     if authorized is not True or not isinstance(key,str) or len(key)!=36 or not key.startswith("hel_") or not key.isascii() or not key.isprintable() or any(c.isspace() for c in key):
         return a.result
@@ -85,7 +85,10 @@ def run(key,*,authorized=False,connect=None,duration=45):
     try:
         with connect(URL,additional_headers={"Authorization":"Bearer "+key},proxy=None,open_timeout=10,close_timeout=2,max_size=1048576) as ws:
             first=json.loads(ws.recv(timeout=10))
-            a.consume(first,dt.datetime.now(dt.timezone.utc))
+            received=dt.datetime.now(dt.timezone.utc)
+            a.consume(first,received)
+            if observer is not None:
+                observer(first,received)
             if not a.result["liveLaneConfirmed"]:
                 a.result["status"]="LIVE_HELLO_NOT_CONFIRMED"
                 return a.result
@@ -101,7 +104,10 @@ def run(key,*,authorized=False,connect=None,duration=45):
                     obj=json.loads(raw)
                 except (ValueError,TypeError):
                     continue
-                a.consume(obj,dt.datetime.now(dt.timezone.utc))
+                received=dt.datetime.now(dt.timezone.utc)
+                a.consume(obj,received)
+                if observer is not None:
+                    observer(obj,received)
                 if not a.result["liveLaneConfirmed"]:
                     break
     except Exception:
