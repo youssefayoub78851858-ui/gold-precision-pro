@@ -32,6 +32,7 @@ from biquote_seven_day_review import (
 )
 from ultimate_batch_acceptance import review_batch as four_stage_batch_review
 from xauusd_feed_gate import parse_utc
+from ctrader_status_reader import read_status as ctrader_status
 class Handler(BaseHTTPRequestHandler):
  def log_message(self,*_):pass
  def do_GET(self):
@@ -62,6 +63,8 @@ class Handler(BaseHTTPRequestHandler):
    body['audit']=read_audit_state(audit_root,now,enabled=audit_enabled)
    body['paperGate']=assess_paper_gate(body,body['audit'])
    body['fxcmReview']=read_fxcm_review_status()
+   cdir=os.environ.get('CTRADER_PRIVATE_DIR','')
+   body['ctraderReview']=ctrader_status(cdir if cdir.startswith('/var/data/') else '',now_ms=int(now.timestamp()*1000))
    if forward_capture_enabled:
     try:
      # One atomically replaced, checksum-verified owner-only snapshot.

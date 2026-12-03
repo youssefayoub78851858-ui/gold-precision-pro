@@ -46,6 +46,7 @@ small{color:#b9c6d1}.reason{font-family:monospace;direction:ltr;text-align:left;
 <div class="metric">H1<strong id="h1">0</strong></div>
 <div class="metric">H4<strong id="h4">0</strong></div>
 </div>
+<p id="ctrader-state" role="status">cTrader: WAIT — غير متصل</p>
 <p id="engine">المحرك: NOT_INVOKED</p>
 <p id="paper">التداول الورقي: متوقف</p>
 <h3>أسباب WAIT</h3>
@@ -150,6 +151,11 @@ el("refresh").addEventListener("click",async()=>{
    const li=document.createElement("li");li.className="reason";li.textContent=item;list.append(li);
   }
   if(!list.children.length){const li=document.createElement("li");li.textContent="الدليل المستقل أو مصدر السوق غير جاهز";list.append(li);}
+  const ct=data.ctraderReview;
+  const safeCt=ct?.provider==="CTRADER"&&ct?.signal==="WAIT"&&ct?.executable===false&&ct?.researchEligible===false;
+  el("ctrader-state").textContent=safeCt&&ct.status==="STREAM"&&ct.freshQuote===true
+   ?"cTrader: WAIT — ملاحظة سعر حديثة، غير مؤهلة للتداول"
+   :safeCt&&ct.status==="WAIT_STALE"?"cTrader: WAIT — حالة الاتصال قديمة":"cTrader: WAIT — لا اتصال موثّق";
   const vault=data.biquotePrivateForwardVault;
   const safeVault=vault?.mode==="PRIVATE_FORWARD_BIQUOTE_CAPTURE_NOT_TRADING_ADMISSIBLE"
     &&vault?.status==="PRIVATE_FORWARD_VAULT_METADATA_ONLY"
@@ -285,7 +291,7 @@ el("refresh").addEventListener("click",async()=>{
    const li=document.createElement("li");li.className="reason";li.textContent=reason;costList.append(li);
   }
   el("auth-status").textContent="اكتمل فحص الحالة. الرمز محفوظ بذاكرة الصفحة مؤقتاً فقط";
- }catch(e){el("status").textContent="WAIT — تعذّر فحص المراقبة";
+ }catch(e){el("ctrader-state").textContent="cTrader: WAIT — تعذّر التحقق";el("status").textContent="WAIT — تعذّر فحص المراقبة";
   el("biquote-forward-state").textContent="WAIT — تعذّر التحقق من بيانات BiQuote المحفوظة";
   for(const id of ["forward-m15","forward-h1","forward-h4"])el(id).textContent="0";
   el("forward-last").textContent="آخر تسجيل: غير متاح";

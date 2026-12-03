@@ -1,9 +1,9 @@
 # Separate private demo streaming image; no production replacement.
 FROM python:3.11-slim
 WORKDIR /app
-RUN python -m pip install --no-cache-dir 'websockets==15.0.1'
-COPY ctrader_continuous_worker.py ctrader_demo_audit.py ctrader_demo_transport.py ctrader_connection_prep.py ctrader_stream_supervisor.py ctrader_offline_boundary.py ctrader_runtime_rehearsal.py ctrader_research_handoff.py xauusd_feed_gate.py /app/
+RUN python -m pip install --no-cache-dir 'websockets==15.0.1' 'cryptography>=46,<47'
+COPY ctrader_managed_entrypoint.py ctrader_durable_session.py ctrader_token_vault.py ctrader_oauth_rehearsal.py ctrader_continuous_worker.py ctrader_demo_audit.py ctrader_demo_transport.py ctrader_connection_prep.py ctrader_stream_supervisor.py ctrader_offline_boundary.py ctrader_runtime_rehearsal.py ctrader_research_handoff.py xauusd_feed_gate.py /app/
 RUN useradd --uid 10001 --create-home worker
 USER 10001
 ENV PYTHONDONTWRITEBYTECODE=1
-CMD ["python","-m","ctrader_continuous_worker"]
+CMD ["python","-m","ctrader_managed_entrypoint"]
