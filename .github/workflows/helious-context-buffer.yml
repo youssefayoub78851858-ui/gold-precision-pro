@@ -31,7 +31,8 @@ jobs:
         env:
           HELIOUS_API_KEY: ${{ secrets.HELIOUS_API_KEY }}
         working-directory: coordinator
-        run: python -I - <<'PY'
+        run: |
+          python -I - <<'PY'
           import os,runpy,sys
           sys.path.insert(0,os.getcwd())
           sys.argv=["helious_context_buffer.py","--bounded-observation"]

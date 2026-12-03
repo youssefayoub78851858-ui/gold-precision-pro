@@ -1,1 +1,1 @@
-2026-12-03: One bounded in-memory Helious stream observation handoff to existing closed admission boundary. No deployment, scheduling, raw data storage or orders.
+2026-12-03: Eleven offline tests passed; prior live command stopped at shell parse error before Python or provider connection. Fix YAML literal command and run first actual bounded observation handoff. No deployment, retention or orders.
