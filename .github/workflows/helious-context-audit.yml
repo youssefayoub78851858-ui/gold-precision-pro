@@ -1,0 +1,29 @@
+name: Helious bounded gold context audit
+on:
+  push:
+    branches: [review/v2-portable-tests-20261109]
+    paths:
+      - 'coordinator/helious-context-audit-request.txt'
+permissions:
+  contents: read
+concurrency:
+  group: helious-one-shot-owner
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/review/v2-portable-tests-20261109' && github.run_attempt == 1
+    environment: helious-one-shot
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline validation
+        working-directory: coordinator
+        run: python3 -m unittest -v test_helious_context_audit
+      - name: One context request, no raw data in logs
+        env:
+          HELIOUS_API_KEY: ${{ secrets.HELIOUS_API_KEY }}
+        working-directory: coordinator
+        run: python3 -I helious_context_audit.py --one-context
