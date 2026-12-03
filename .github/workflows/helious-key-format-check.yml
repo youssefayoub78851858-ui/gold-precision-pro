@@ -1,0 +1,41 @@
+name: Helious credential format check (zero API calls)
+on:
+  push:
+    branches: [review/v2-portable-tests-20261109]
+    paths:
+      - 'coordinator/helious-key-format-check-request.txt'
+permissions:
+  contents: read
+concurrency:
+  group: helious-one-shot-owner
+  cancel-in-progress: false
+jobs:
+  format-only:
+    if: github.ref == 'refs/heads/review/v2-portable-tests-20261109' && github.run_attempt == 1
+    environment: helious-one-shot
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Validate secret format locally without printing its value
+        env:
+          HELIOUS_API_KEY: ${{ secrets.HELIOUS_API_KEY }}
+        run: |
+          python3 -I - <<'PY'
+          import os
+          key = os.environ.pop("HELIOUS_API_KEY", "")
+          present = bool(key)
+          length_ok = len(key) == 36
+          prefix_ok = key.startswith("hel_")
+          whitespace = any(c.isspace() for c in key)
+          ascii_printable = key.isascii() and key.isprintable()
+          print("Secret present:", present)
+          print("Character count:", len(key) if len(key) <= 512 else "OVER_512")
+          print("Expected length 36:", length_ok)
+          print("Expected hel_ prefix:", prefix_ok)
+          print("Contains whitespace:", whitespace)
+          print("Printable ASCII only:", ascii_printable)
+          ok = present and length_ok and prefix_ok and not whitespace and ascii_printable
+          print("FORMAT_OK_ONLY" if ok else "FORMAT_MISMATCH")
+          print("API requests: 0; no authentication attempted")
+          raise SystemExit(0 if ok else 1)
+          PY

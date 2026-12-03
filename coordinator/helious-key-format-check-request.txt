@@ -1,0 +1,1 @@
+2026-12-03: Owner approved local credential-format diagnostic after vendor confirmed bad_key. Check 36 characters, hel_ prefix, whitespace and printable ASCII only. No credential content, fingerprint, market data, network/API calls, purchase or deployment.
