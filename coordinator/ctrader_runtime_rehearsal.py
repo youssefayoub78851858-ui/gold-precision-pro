@@ -39,7 +39,10 @@ class RuntimeRehearsal:
     """One tick of single-owner orchestration per call. Fixture socket mandatory.
     Never deployed or scheduled; no real token source or provider evidence.
     """
-    def __init__(self, *, socket_factory, account, symbol, digits):
+    def __init__(self, *, socket_factory, account, symbol, digits, fixture_token="fixture_token"):
+        if not isinstance(fixture_token,str) or not fixture_token.startswith("fixture_"):
+            raise ValueError("fixture token required")
+        self._fixture_token=fixture_token
         self.t=DemoTransport(Evidence(True,True,True,True,True,True),factory=socket_factory)
         self.s=Supervisor(account=account,symbol=symbol,digits=digits)
         self.stopped=False;self.history={};self.pending_history=None
@@ -47,7 +50,7 @@ class RuntimeRehearsal:
         for command in commands:
             if command["type"]=="ProtoOAApplicationAuthReq":self.t.open()
             payload=supervisor_payload(command,account=self.s.account,symbol=self.s.symbol,
-                client_id="fixture_client",client_secret="fixture_secret",access_token="fixture_token")
+                client_id="fixture_client",client_secret="fixture_secret",access_token=self._fixture_token)
             self.t.send(command["type"],payload,now_ms=now)
     def _clear(self):
         self.t.close();self.history.clear();self.pending_history=None
@@ -55,6 +58,8 @@ class RuntimeRehearsal:
         if self.stopped:return
         try:
             integer(utc_ms,1,MAX_MS)
+            if self.pending_history is not None and now-self.pending_history[4]>=20000:
+                self._clear();self.s.disconnect(now=now);return
             cmds=self.s.tick(now=now)
             if self.s.phase in ("BACKOFF","BLOCKED"):self._clear()
             self._send(cmds,now)
@@ -64,7 +69,7 @@ class RuntimeRehearsal:
             kind=event["kind"];p=normalize(kind,event["payload"])
             if kind=="ProtoOAGetTrendbarsRes":
                 if self.s.phase!="STREAM" or self.pending_history is None:raise ValueError("unexpected history")
-                tf,a,b,cutoff=self.pending_history
+                tf,a,b,cutoff,_=self.pending_history
                 decoded=review_bars(p,account=self.s.account,symbol=self.s.symbol,period=tf,digits=self.s.digits,as_of_ms=cutoff)
                 if any(not a<=row["openTimeMs"]<=b for row in decoded["bars"]):raise ValueError("history outside window")
                 self.history[tf]=(p,cutoff);self.pending_history=None
@@ -84,7 +89,7 @@ class RuntimeRehearsal:
         self.history.pop(tf,None)
         self.t.send("ProtoOAGetTrendbarsReq",{"ctidTraderAccountId":self.s.account,
           "symbolId":self.s.symbol,"period":PERIODS[tf][0],"fromTimestamp":start,"toTimestamp":end},now_ms=now)
-        self.pending_history=(tf,start,end,utc_ms)
+        self.pending_history=(tf,start,end,utc_ms,now)
     def review(self, calendar, *, utc_ms):
         if self.stopped or self.s.phase!="STREAM" or self.pending_history is not None:
             return {"status":"BLOCKED","signal":"WAIT","executable":False}

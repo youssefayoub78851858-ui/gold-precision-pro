@@ -60,6 +60,16 @@ class Vault:
             if db.execute("SELECT state FROM vault WHERE id=1").fetchone()[0] != "empty":
                 raise ValueError("vault is not empty")
             db.execute("UPDATE vault SET state='ready',sealed=? WHERE id=1",(self._seal(token),))
+    def fixture_access(self, *, now):
+        """Fixture-only accessor; never exposes actual provider tokens."""
+        if type(now) is not int or now<0: raise ValueError("invalid clock")
+        with self._tx() as db:
+            state,blob=db.execute("SELECT state,sealed FROM vault WHERE id=1").fetchone()
+            if state!="ready":raise ValueError("vault blocked")
+            t=self._open(blob)
+            if now>=t.expires_at or not t.access.startswith("fixture_") or not t.refresh.startswith("fixture_"):
+                raise ValueError("expired or non-fixture token")
+            return t.access
     def status(self):
         with self._tx() as db:
             state,blob=db.execute("SELECT state,sealed FROM vault WHERE id=1").fetchone()
