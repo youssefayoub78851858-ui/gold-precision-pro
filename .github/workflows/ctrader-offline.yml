@@ -42,3 +42,15 @@ jobs:
       - name: Synthetic protocol tests, no credentials or provider calls
         working-directory: coordinator
         run: python -m unittest -v test_ctrader_offline_boundary test_ctrader_research_handoff test_ctrader_oauth_rehearsal test_ctrader_token_vault test_ctrader_connection_prep test_ctrader_stream_supervisor test_ctrader_tick_history test_ctrader_demo_transport test_ctrader_runtime_rehearsal test_ctrader_private_rehearsal
+  isolated-container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build isolated rehearsal image (not published)
+        run: docker build -f coordinator/Dockerfile.ctrader-rehearsal -t ctrader-rehearsal:ci coordinator
+      - name: Verify non-root image configuration
+        run: test "$(docker image inspect --format '{{.Config.User}}' ctrader-rehearsal:ci)" = 10001
+      - name: Run full suite without network or writable root filesystem
+        run: |
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777 --memory 512m --cpus 0.5 --pids-limit 128 ctrader-rehearsal:ci
