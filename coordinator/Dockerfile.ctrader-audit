@@ -1,0 +1,9 @@
+# Separate owner-operated audit image, NOT a long-running service or production replacement.
+FROM python:3.11-slim
+WORKDIR /app
+RUN python -m pip install --no-cache-dir 'websockets==15.0.1'
+COPY ctrader_demo_audit.py ctrader_demo_transport.py ctrader_connection_prep.py ctrader_stream_supervisor.py ctrader_offline_boundary.py ctrader_runtime_rehearsal.py ctrader_research_handoff.py xauusd_feed_gate.py /app/
+RUN useradd --uid 10001 --create-home audit
+USER 10001
+ENV PYTHONDONTWRITEBYTECODE=1
+CMD ["python","-m","ctrader_demo_audit"]
