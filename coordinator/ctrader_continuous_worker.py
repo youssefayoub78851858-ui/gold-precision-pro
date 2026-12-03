@@ -14,7 +14,7 @@ from ctrader_demo_audit import AuditGate, Credentials
 from ctrader_demo_transport import DemoTransport, supervisor_payload
 from ctrader_runtime_rehearsal import normalize
 from ctrader_stream_supervisor import Supervisor
-from ctrader_offline_boundary import integer, MAX_MS
+from ctrader_offline_boundary import integer, MAX_MS, PERIODS
 
 @dataclass(frozen=True)
 class Lease:
@@ -57,14 +57,15 @@ class Worker:
     No implicit network on construction. Status always WAIT and non-executable.
     """
     def __init__(self, lease, credentials, *, account, symbol, digits, store,
-                 name="XAUUSD", transport_factory=DemoTransport):
+                 name="XAUUSD", transport_factory=DemoTransport, archive=None):
         self.lease=lease;self.cred=credentials;self.store=store
         self.s=Supervisor(account=account,symbol=symbol,digits=digits,expected_name=name)
         self.factory=transport_factory;self.t=None;self.terminal=None
         self.valid_updates=0;self.last_write=-1
+        self.archive=archive;self.pending=None;self.history_index=0;self.next_history=0
     def _close(self):
         if self.t is not None:self.t.close()
-        self.t=None
+        self.t=None;self.pending=None;self.history_index=0;self.next_history=0
     def _send(self, commands, now):
         for c in commands:
             if c["type"]=="ProtoOAApplicationAuthReq":
@@ -79,7 +80,7 @@ class Worker:
         return {"status":self.terminal or self.s.phase,"observedUTCms":utc_ms,
                 "freshQuote":bool(fresh),"validQuoteUpdatesThisRun":self.valid_updates,
                 "connectionGeneration":self.s.generation,"signal":"WAIT","executable":False,
-                "researchEligible":False,"rawPricesPersisted":False,"tradingEnabled":False}
+                "researchEligible":False,"rawPricesPersisted":self.archive is not None,"tradingEnabled":False}
     def stop(self, reason, utc_ms):
         self.terminal=reason;self._close();self.s._block()
         self.store.write(self.snapshot(utc_ms))
@@ -95,11 +96,28 @@ class Worker:
             cmds=self.s.tick(now=now)
             if self.s.phase in ("BACKOFF","BLOCKED"):self._close()
             self._send(cmds,now)
+            if self.pending and now-self.pending[3]>=20000:
+                raise ValueError("history timeout")
+            if self.archive is not None and self.s.phase=="STREAM" and self.pending is None and now>=self.next_history:
+                tf=list(PERIODS)[self.history_index]
+                width=PERIODS[tf][1]*60000
+                end=utc_ms//width*width-1;start=end+1-64*width
+                self.t.send("ProtoOAGetTrendbarsReq",dict(ctidTraderAccountId=self.s.account,
+                    symbolId=self.s.symbol,period=PERIODS[tf][0],fromTimestamp=start,toTimestamp=end),now_ms=now)
+                self.pending=(tf,start,end,now)
             if self.t is not None:
                 event=self.t.receive(timeout=0.25)
                 if event:
                     kind=event["kind"];p=normalize(kind,event["payload"])
-                    self._send(self.s.receive(kind,p,generation=self.s.generation,now=now,utc_ms=utc_ms),now)
+                    if kind=="ProtoOAGetTrendbarsRes":
+                        if self.pending is None or self.s.phase!="STREAM":raise ValueError("unexpected history")
+                        tf,a,b,_=self.pending
+                        self.archive.ingest(p,tf=tf,start=a,end=b,received_ms=utc_ms)
+                        self.pending=None;self.history_index=(self.history_index+1)%3
+                        self.next_history=now+(900000 if self.history_index==0 else 1000)
+                        self.s.last_rx=now
+                    else:
+                        self._send(self.s.receive(kind,p,generation=self.s.generation,now=now,utc_ms=utc_ms),now)
                     if self.s.phase=="BLOCKED":
                         self.stop("SESSION_REJECTED",utc_ms);return
                     if self.s.phase=="BACKOFF":self._close()
