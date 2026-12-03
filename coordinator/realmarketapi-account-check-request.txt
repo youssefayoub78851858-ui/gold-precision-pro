@@ -1,0 +1,1 @@
+2026-12-03: One documented /api/v1/me account metadata diagnostic following price HTTP 403. No retry of price endpoint, no bypass, no market data request, no raw response logging, no deployment. Owner continuation approved.
